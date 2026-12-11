@@ -21,8 +21,35 @@ TEAM="${CHARM_TEAM:-$(security find-certificate -c "Apple Development" -p 2>/dev
 TEAM_LOWER=$(printf '%s' "$TEAM" | tr 'A-Z' 'a-z')
 BUNDLE_ID="${CHARM_BUNDLE_ID:-dev.storycharm.charmstudio.$TEAM_LOWER}"
 
-DEV="${1:-$(xcrun devicectl list devices 2>/dev/null | awk '/iPhone/ && /(available|connected)/ {for(i=1;i<=NF;i++) if($i ~ /^[0-9A-F]{8}-[0-9A-F]{16}$|^[0-9A-F-]{36}$/) {print $i; exit}}')}"
-[[ -n "$DEV" ]] || fail "no iPhone found: plug it in, unlock it, trust this Mac (or pass its UDID; xcrun devicectl list devices)"
+# Every real iPhone this Mac can reach now, one "udid<TAB>name" per line; plugged-in ones alone if there are any.
+# GOT (2026-12-11): matching the word "available" in the printed table also matched "unavailable", and picked
+# someone else's absent phone. WHY never guess between two: the wrong phone would get the app.
+phones() {
+  local j; j=$(mktemp); xcrun devicectl list devices -j "$j" >/dev/null 2>&1 || true
+  python3 - "$j" <<'PY'
+import json, sys
+try: devices = json.load(open(sys.argv[1]))["result"]["devices"]
+except Exception: devices = []
+found = []
+for d in devices:
+    h, c = d.get("hardwareProperties", {}), d.get("connectionProperties", {})
+    link = c.get("transportType")
+    if h.get("deviceType") == "iPhone" and h.get("udid") and link in ("wired", "localNetwork") \
+            and c.get("tunnelState") != "unavailable" and c.get("pairingState") == "paired":
+        found.append((link == "wired", h["udid"], d.get("deviceProperties", {}).get("name", "iPhone")))
+for wired, udid, name in found:
+    if wired or not any(f[0] for f in found): print(f"{udid}\t{name}")
+PY
+  rm -f "$j"
+}
+DEV="${1:-}"
+if [[ -z "$DEV" ]]; then
+  FOUND=$(phones)
+  [[ -n "$FOUND" ]] || fail "no iPhone found: plug it in, unlock it, trust this Mac (or pass its UDID; xcrun devicectl list devices)"
+  [[ $(printf '%s\n' "$FOUND" | wc -l) -eq 1 ]] || fail "more than one iPhone: run this again with the UDID of the one you want:
+$FOUND"
+  DEV="${FOUND%%$'\t'*}"; say "installing on ${FOUND#*$'\t'}"
+fi
 
 say "building the core"; node ../core/bundle.mjs >/dev/null
 DD=build/dd
