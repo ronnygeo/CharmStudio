@@ -1,17 +1,59 @@
-# Story Charm
+<p align="center">
+  <img src="icon/charm-studio-logo.svg" alt="Story Charm logo: a baby dragon asleep in a gold charm" width="160">
+</p>
 
-A small round touchscreen that tells a child a story, one chapter a day, and asks them to **do** something to move
-it on: tap, rub, hold, shake, join the stars, tilt, tap a beat, blow, or choose. Between chapters there is a little
-North Pole, where an elf called Nutmeg keeps games and a cooking class.
+<h1 align="center">Story Charm</h1>
+
+<p align="center">
+  <b>A tiny round storyteller you hold in your hand.</b><br>
+  One chapter a day. Tap, rub, shake or blow to make the story move.
+</p>
+
+<p align="center">
+  <a href="https://github.com/ronnygeo/CharmStudio/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ronnygeo/CharmStudio?color=f0c86e&labelColor=1a1530"></a>
+  <a href="https://github.com/ronnygeo/CharmStudio/actions/workflows/android-release.yml"><img alt="Android build" src="https://img.shields.io/github/actions/workflow/status/ronnygeo/CharmStudio/android-release.yml?label=android%20build&labelColor=1a1530"></a>
+  <a href="LICENSE"><img alt="Code licence: Apache-2.0" src="https://img.shields.io/badge/code-Apache--2.0-4fd1b8?labelColor=1a1530"></a>
+  <a href="LICENSE-CONTENT.md"><img alt="Content licence: CC BY 4.0" src="https://img.shields.io/badge/stories-CC%20BY%204.0-a89fc9?labelColor=1a1530"></a>
+  <img alt="Board: ESP32-S3" src="https://img.shields.io/badge/board-ESP32--S3-f0c86e?labelColor=1a1530">
+</p>
+
+<p align="center">
+  <a href="https://ronnygeo.github.io/CharmStudio/demo/"><b>▶ Play the demo in your browser</b></a> ·
+  <a href="https://github.com/ronnygeo/CharmStudio/releases/latest">Downloads</a> ·
+  <a href="#-build-your-own-charm">Build one</a> ·
+  <a href="docs/CHARM-STANDARD.md">Write a story</a>
+</p>
+
+---
+
+Story Charm is a small round touchscreen that tells a child a story, one chapter a day. To move it on, the child
+has to **do** something:
+
+| 👆 tap | 🔥 rub | ✋ hold | 🫨 shake | ✨ join the stars | 🎢 tilt | 🥁 tap a beat | 🌬️ blow | 🔀 choose |
+|---|---|---|---|---|---|---|---|---|
+
+Between chapters there is a little North Pole, where an elf called Nutmeg keeps games and a cooking class. 🎄🍪
 
 You write the story in plain Markdown, usually with any AI tool you like. A phone app (or a computer) turns it into
-pictures and narration and sends it to the charm. The charm needs no internet and no account.
+pictures and narration and sends it to the charm. **The charm needs no internet and no account.**
 
 ```
-your idea ─► any AI tool + the story prompt ─► story.md ─► Charm Studio (iPhone, Android, Mac/Linux) ─► the charm
+💡 your idea ─► 🤖 any AI tool + the story prompt ─► 📝 story.md ─► 📱 Charm Studio ─► 🔮 the charm
 ```
 
-## Why it might help with learning
+## 🚀 Try it in 30 seconds
+
+No hardware, nothing to install: **[play the demo in your browser](https://ronnygeo.github.io/CharmStudio/demo/)**.
+It plays the three sample stories with a finger or a mouse: every move, the home world and a small baking class.
+
+Prefer it offline? Download `CharmStudio-demo-<version>.zip` from
+[Releases](https://github.com/ronnygeo/CharmStudio/releases/latest), unzip it and open `Open the demo.html` (or open
+`demo/index.html` in a copy of this repository).
+
+To check a story of your own, open `apps/core/dist/preview.html` in a browser, load your `.md` file and press Check.
+It shows what is wrong in a story and plays its chapters and places. Games and sensors need the real thing.
+
+## 🧠 Why it might help with learning
 
 - **The grown-up picks the teaching method.** The story file prescribes none. Ask for a Socratic story, a
   counting routine, a nature walk, a second language's greetings in plain letters, or a kitchen sequence.
@@ -24,7 +66,7 @@ your idea ─► any AI tool + the story prompt ─► story.md ─► Charm Stu
 What this is **not**: a tested curriculum. Nobody has measured learning outcomes, and AI tools make factual
 mistakes, so check what a story teaches.
 
-## What's here
+## 🗺️ What's in the box
 
 | Folder | What |
 |---|---|
@@ -40,16 +82,7 @@ Sample stories in `apps/core/stories/`:
 - **`christmas-kitchen.md`**: a holiday cooking scene with recipes made step by step.
 - **`christmas-lab.md`**: science and math with a holiday twist, one idea per chapter, acted out by its move.
 
-## Try it with no hardware
-
-Download `CharmStudio-demo-<version>.zip` from **Releases**, unzip it and open `Open the demo.html` (or open
-`demo/index.html` in a copy of this repository). It plays the three sample stories with a finger or
-a mouse: every move, the home world and a small baking class. Nothing to install.
-
-To check a story of your own, open `apps/core/dist/preview.html` in a browser, load your `.md` file and press Check. It shows what is
-wrong in a story and plays its chapters and places. Games and sensors need the real thing.
-
-## Build the charm
+## 🔧 Build your own charm
 
 You need macOS or Linux, Node 22+, Google Chrome or Chromium (it draws the pictures), `arduino-cli`
 ([Homebrew](https://brew.sh) installs it automatically on macOS), and the [board](docs/HARDWARE.md) with a USB-C data cable.
@@ -70,9 +103,9 @@ No toolchain? Each release has `CharmStudio-firmware-<version>.zip`: the firmwar
 flash from Chrome or Edge with no install. Its `FLASHING.md` says how.
 **Read [firmware/BATTERY.md](firmware/BATTERY.md) before plugging in a battery.**
 
-## The phone apps
+## 📱 The phone apps
 
-There is no store listing. Download them from this repository's **Releases** page, or build them from source.
+There is no store listing. Download them from the [**Releases**](https://github.com/ronnygeo/CharmStudio/releases/latest) page, or build them from source.
 
 - **Android (8.0+):** download `CharmStudio-<version>.apk` from Releases and open it on the phone (it asks once
   to allow installs from your browser or file app). To check it, compare its SHA-256 with the `.sha256` file and
@@ -93,7 +126,7 @@ Making a release: [docs/RELEASING.md](docs/RELEASING.md).
 The first firmware flash is over USB. After that, stories and firmware updates can go over Wi-Fi from the phone,
 with the charm on USB power for firmware.
 
-## Narration on a computer (optional)
+## 🗣️ Narration on a computer (optional)
 
 `apps/core/cli.mjs` asks a local text-to-speech server at `http://127.0.0.1:8880/v1/audio/speech` (the OpenAI
 speech format, model name `mlx-community/Kokoro-82M-bf16`, as MLX audio servers offer). Without one, stories
@@ -103,7 +136,7 @@ build silently with words on screen.
 node apps/core/cli.mjs build apps/core/stories/hello-charm.md --out out/hello-charm
 ```
 
-## Known gaps
+## 🚧 Known gaps
 
 - **This tree has not been flashed yet.** The firmware ran on the Waveshare board before the hardware layer was
   split into the contract; since the split it has been compiled and host-tested only.
@@ -115,7 +148,12 @@ node apps/core/cli.mjs build apps/core/stories/hello-charm.md --out out/hello-ch
   Wi-Fi and Bluetooth do not need it.
 - **The espeak-ng licence** (GPL-3.0) covers both apps as distributed: see [THIRD_PARTY.md](THIRD_PARTY.md).
 
-## Gotchas we hit
+## 🐛 Gotchas we hit
+
+Things that cost us an evening each, so they don't cost you one.
+
+<details>
+<summary><b>Open the list</b> (booting, keys, I2C, sensors, memory, phones)</summary>
 
 **Booting and flashing**
 - GPIO 0 held at power-on means ROM download mode: a black screen that looks dead. On this board, holding the big
@@ -165,7 +203,10 @@ node apps/core/cli.mjs build apps/core/stories/hello-charm.md --out out/hello-ch
 - An iPhone must be named as the build destination once, or it is never added to the signing profile.
 - An Ad Hoc signed app still needs Developer Mode on iOS 16 and later.
 
-## Related problems you may hit
+</details>
+
+<details>
+<summary><b>Related problems you may hit</b> (common with this kind of board)</summary>
 
 These are common with this kind of board; we did not necessarily meet them.
 
@@ -179,12 +220,14 @@ These are common with this kind of board; we did not necessarily meet them.
 | Faint ghost images over months | AMOLED burn-in: keep static pictures dim and let the screen sleep |
 | Resets under load on battery | a weak or aged cell: brownouts show up first with Wi-Fi and loud sound |
 
-## Supported hardware
+</details>
+
+## 🔌 Supported hardware
 
 One board, for now: the **Waveshare ESP32-S3-Touch-AMOLED-1.75C** ([what to buy](docs/HARDWARE.md)). Its sibling
 boards have different pins, and the firmware does not run on them.
 
-## Where it could go
+## 🌱 Where it could go
 
 - A full web or tablet player, so a classroom can use the same stories without hardware.
 - New moves from new sensors: light, temperature, distance, NFC tags that open a chapter at a real place.
@@ -193,15 +236,20 @@ boards have different pins, and the firmware does not run on them.
 - Shared, reviewed lesson packs from teachers, and a conformance test for third-party players.
 - Recording your own voice for narration, kept on the device.
 
-## Safety
+## ⚠️ Safety
 
 This is a hobby electronics project, not a certified toy. A lithium cell, a cord and small parts need adult
 judgement. Supervise young children.
 
-## Licence
+## 📜 Licence
 
 Code: [Apache-2.0](LICENSE). Stories, artwork and documentation: [CC BY 4.0](LICENSE-CONTENT.md).
 Bundled libraries and fonts keep their own licences: [THIRD_PARTY.md](THIRD_PARTY.md). Note that the iPhone voice
 engine includes a **GPL-3.0** component; read that file before distributing the apps.
 
-Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).
+## 🤝 Contributing
+
+New stories, fixes and measurements from real boards are all welcome. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md), and keep real children out of everything: no names, photos or voices.
+
+<p align="center"><sub>Made with 🌟 for small hands and big imaginations.</sub></p>
