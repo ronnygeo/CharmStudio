@@ -39,6 +39,7 @@ service (see the root README); without it the story is built silent, with words 
 
 | Command | When |
 |---|---|
+| `./package.sh` | the release zip: firmware and sample tour, for people who flash without building |
 | `./install.sh --build` | compile only, with no board plugged in (`build/StoryPin.ino.bin`) |
 | `./install.sh --code` | after changing the firmware |
 | `./install.sh --story` | rewrite only the story files |

@@ -43,9 +43,11 @@ For the GitHub workflow, add four repository secrets (Settings > Secrets and var
    - locally, `apps/android/Scripts/release-apk.sh`, which writes `out/release/`.
 4. Build the iPhone IPA on a Mac: `apps/ios/Scripts/build-ipa.sh`. Add `out/release/*.ipa` and its `.sha256`
    to the draft release.
-5. In the release notes, give the **signing certificate SHA-256** that `release-apk.sh` prints. It never changes,
+5. Package the charm's firmware with the sample tour, and the playable demo: `firmware/package.sh` and
+   `demo/package.sh`. Add both zips and their `.sha256` files to the draft release.
+6. In the release notes, give the **signing certificate SHA-256** that `release-apk.sh` prints. It never changes,
    so users and catalogues can check that an APK really comes from you.
-6. Publish the draft.
+7. Publish the draft.
 
 ## Android catalogues
 

@@ -67,7 +67,12 @@ if [[ $DO_CODE == 1 ]]; then
   say "building the firmware"
   # The build stamp ("fw"): written fresh, because __TIME__ only moves when link.cpp itself is recompiled.
   date +'#define FW_STAMP "%y%m%d%H%M"' > StoryPin/stamp.h
-  arduino-cli compile --fqbn "$FQBN" --libraries libraries --output-dir build StoryPin
+  # WHY the prefix map: source paths end up in the firmware's error strings, home folder and user name included.
+  # GOT: the cached core keeps old paths; CLEAN=1 (package.sh) rebuilds it.
+  MAP="-ffile-prefix-map=$HOME=~"; EXTRA=(); [[ "${CLEAN:-0}" == 1 ]] && EXTRA=(--clean)
+  arduino-cli compile ${EXTRA[@]+"${EXTRA[@]}"} --fqbn "$FQBN" --libraries libraries --output-dir build \
+    --build-property "compiler.c.extra_flags=$MAP" --build-property "compiler.cpp.extra_flags=$MAP" \
+    --build-property "compiler.S.extra_flags=$MAP" StoryPin
   if [[ $DO_UPLOAD == 0 ]]; then
     say "built build/StoryPin.ino.bin"
     exit 0

@@ -42,7 +42,8 @@ Sample stories in `apps/core/stories/`:
 
 ## Try it with no hardware
 
-Download the repository and open `demo/index.html` in a browser. It plays the three sample stories with a finger or
+Download `CharmStudio-demo-<version>.zip` from **Releases**, unzip it and open `Open the demo.html` (or open
+`demo/index.html` in a copy of this repository). It plays the three sample stories with a finger or
 a mouse: every move, the home world and a small baking class. Nothing to install.
 
 To check a story of your own, open `apps/core/dist/preview.html` in a browser, load your `.md` file and press Check. It shows what is
@@ -64,6 +65,9 @@ firmware/install.sh
 The first command fetches toolchains and checksummed voice-engine binaries. The second builds and flashes the
 firmware, writes the sample tour and sets the clock (`firmware/install.sh --build` compiles without a board plugged
 in). More: [firmware/README.md](firmware/README.md).
+
+No toolchain? Each release has `CharmStudio-firmware-<version>.zip`: the firmware and the sample tour, ready to
+flash from Chrome or Edge with no install. Its `FLASHING.md` says how.
 **Read [firmware/BATTERY.md](firmware/BATTERY.md) before plugging in a battery.**
 
 ## The phone apps

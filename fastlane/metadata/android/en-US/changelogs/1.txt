@@ -1,4 +1,6 @@
 First public release.
 
+- Charm Studio for Android and iPhone: write a story with any AI tool, build it on the phone, send it to the charm.
 - Narration on the phone (sherpa-onnx 1.13.8 with espeak-ng).
+- Firmware for the Waveshare ESP32-S3-Touch-AMOLED-1.75C, and a playable web demo.
 - Not yet tried on many phones: please report problems.
