@@ -70,6 +70,8 @@ say "building $BUNDLE_ID for team $TEAM (first build: a few minutes)"
 build_with >"$LOG" 2>&1 || true
 grep -E 'error:|warning: .*sign|BUILD (SUCCEEDED|FAILED)' "$LOG" || true
 
+# GOT (2026-12-11): signed out of Xcode, the Hotspot errors show up too, and the retry built a weaker app for a paid team.
+grep -q "error: No Accounts" "$LOG" && fail "Xcode is not signed in to your Apple account: Xcode > Settings > Accounts, add it, then run this again"
 # WHY only error lines: every log mentions entitlements, so any failed build used to lose the Wi-Fi join.
 if [[ ! -d "$APP" ]] && grep -E "error:" "$LOG" | grep -qiE "hotspot|personal (development )?team"; then
   say "retrying without Hotspot Configuration (free Apple IDs do not allow it; manual Wi-Fi join and home Wi-Fi still work)"
