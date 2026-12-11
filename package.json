@@ -1,0 +1,11 @@
+{
+  "name": "charm-studio",
+  "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "node apps/core/bundle.mjs",
+    "test": "node --test apps/core/test/*.test.mjs"
+  }
+}

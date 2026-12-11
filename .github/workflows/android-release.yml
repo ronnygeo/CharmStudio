@@ -1,0 +1,59 @@
+# Push a tag like v0.1.0 and this builds the signed Android APK and opens a DRAFT GitHub release with it.
+# Nothing is public until you press Publish on the draft. Setup and secrets: docs/RELEASING.md.
+name: Android release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write   # to create the draft release
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+
+      - name: Check the tag matches versionName
+        run: |
+          v=$(sed -nE 's/.*versionName = "([^"]+)".*/\1/p' apps/android/app/build.gradle.kts)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME but versionName is $v"; exit 1; }
+
+      - name: Fetch the voice engine (the URL and checksum setup.sh pins)
+        run: |
+          url=$(grep -oE 'https://[^ ]+sherpa-onnx-[0-9.]+\.aar' setup.sh)
+          read -r sum out < <(grep -A1 -F "$url" setup.sh | tail -1 | awk '{print $1, $2}')
+          curl -fL --retry 3 -o "$out" "$url"
+          echo "$sum  $out" | sha256sum -c -
+
+      - name: Build, test and sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CHARM_KEYSTORE_BASE64 }}
+          CHARM_KEYSTORE_PASSWORD: ${{ secrets.CHARM_KEYSTORE_PASSWORD }}
+          CHARM_KEY_ALIAS: ${{ secrets.CHARM_KEY_ALIAS }}
+          CHARM_KEY_PASSWORD: ${{ secrets.CHARM_KEY_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "secret CHARM_KEYSTORE_BASE64 is not set (docs/RELEASING.md)"; exit 1; }
+          export CHARM_KEYSTORE="$RUNNER_TEMP/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$CHARM_KEYSTORE"
+          apps/android/Scripts/release-apk.sh
+          rm -f "$CHARM_KEYSTORE"
+
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          code=$(sed -nE 's/.*versionCode = ([0-9]+).*/\1/p' apps/android/app/build.gradle.kts)
+          # A draft made by hand (the IPA first) gets the APK; a published release is never changed.
+          if draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft -q .isDraft 2>/dev/null); then
+            if [ "$draft" = true ]; then gh release upload "$GITHUB_REF_NAME" out/release/*.apk out/release/*.sha256 --clobber
+            else echo "::notice::$GITHUB_REF_NAME is already published: its files stay as they are"; fi
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" out/release/*.apk out/release/*.sha256 --draft \
+            --title "Charm Studio $GITHUB_REF_NAME" --notes-file "fastlane/metadata/android/en-US/changelogs/$code.txt"

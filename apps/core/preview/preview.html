@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Charm Preview</title>
+<style>
+:root{--bg:#f6f3ee;--fg:#1e1a26;--muted:#6b6478;--card:#fff;--line:#ddd6e6;--accent:#7a1f2b;--err:#b3261e;--warn:#8a5a00}
+@media (prefers-color-scheme:dark){:root{--bg:#141019;--fg:#ece6f4;--muted:#a49cb3;--card:#1f1a27;--line:#342b40;--accent:#f0c86e;--err:#ff8a80;--warn:#ffcc66}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 -apple-system,system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:20px;padding:20px;max-width:1200px;margin:auto}
+@media (max-width:860px){main{grid-template-columns:1fr;padding:16px}}
+h1{font:600 20px Georgia,serif;margin:0 0 10px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+textarea{width:100%;min-height:260px;font:12px/1.4 ui-monospace,Menlo,monospace;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:5px 10px;margin:2px;cursor:pointer}
+button.on{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.4}
+.err{color:var(--err)}.warn{color:var(--warn)}.muted{color:var(--muted)}ul{margin:6px 0;padding-left:18px}
+#charm{width:100%;max-width:466px;aspect-ratio:1;display:block;margin:auto;border-radius:50%;background:#000;cursor:pointer}
+#chapters{max-height:200px;overflow:auto}
+body.embed main{grid-template-columns:1fr;padding:12px}body.embed section:first-child{display:none}body.embed #chapters{max-height:none}
+#chapters button{display:block;width:100%;text-align:left}
+</style></head>
+<body><main>
+<section>
+  <h1>Charm Preview</h1>
+  <div class="card">
+    <p class="muted">Open a story <code>.md</code> or paste one, then Check. The charm on the right plays it with the same core the phone builds with.</p>
+    <input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+    <textarea id="src" spellcheck="false" placeholder="---&#10;charm: 1&#10;title: ...&#10;---"></textarea>
+    <button id="check">Check</button> <label class="muted"><input type="checkbox" id="speak"> read pages aloud (browser voice)</label>
+    <div id="report"></div>
+  </div>
+</section>
+<section>
+  <div class="card">
+    <canvas id="charm" width="466" height="466" aria-label="the charm's screen"></canvas>
+    <p class="muted" id="where">Tap the picture to explore or hunt; tap the words to turn the page or go back.</p>
+    <div><button id="banner">Banner</button><button id="home">Home</button><button id="jobs">Jobs ready again</button></div>
+    <div id="chapters"></div>
+  </div>
+</section>
+</main>
+<script src="charm-core.js"></script>
+<!--PREVIEW_JS-->
+</body></html>

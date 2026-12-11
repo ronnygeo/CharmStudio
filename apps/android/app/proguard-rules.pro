@@ -1,0 +1,2 @@
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-keepclassmembers class dev.storycharm.charmstudio.core.CoreBridge { @android.webkit.JavascriptInterface <methods>; }

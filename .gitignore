@@ -1,0 +1,24 @@
+# Generated output: rebuilt from the sources here.
+out/
+build/
+apps/android/app/build/
+apps/android/local.properties
+firmware/StoryPin/stamp.h
+firmware/data/
+apps/core/.voice-cache/
+# Tool caches and environments.
+**/.gradle/
+**/.venv/
+**/__pycache__/
+__pycache__
+.build
+**/.DS_Store
+**/xcuserdata/
+# Downloaded third-party binaries: fetched by setup.sh (see apps/ios/Vendor/README.md).
+apps/ios/Vendor/*.xcframework/
+apps/android/vendor/*.aar
+# Signing secrets: never committed (docs/RELEASING.md).
+*.jks
+*.keystore
+*.p12
+keystore.properties

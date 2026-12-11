@@ -1,0 +1,4 @@
+First public release.
+
+- Narration on the phone (sherpa-onnx 1.13.8 with espeak-ng).
+- Not yet tried on many phones: please report problems.

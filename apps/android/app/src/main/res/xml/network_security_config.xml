@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nothing here speaks cleartext HTTP. The charm's plain-HTTP link is a hand-written socket client
+     (charm/CharmHttp.kt) that only connects to private-network addresses. Links and the WebView: HTTPS only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The fixed launcher shortcuts; CharmShortcuts adds the story's own surprises and missions. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="charmstudio://status"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_status_short"
+        android:shortcutLongLabel="@string/shortcut_status_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="charmstudio://status"
+            android:targetPackage="dev.storycharm.charmstudio"
+            android:targetClass="dev.storycharm.charmstudio.CharmActionActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="charmstudio://bark"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_bark_short"
+        android:shortcutLongLabel="@string/shortcut_bark_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="charmstudio://bark"
+            android:targetPackage="dev.storycharm.charmstudio"
+            android:targetClass="dev.storycharm.charmstudio.CharmActionActivity" />
+    </shortcut>
+</shortcuts>

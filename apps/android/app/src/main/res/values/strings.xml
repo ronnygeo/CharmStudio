@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Charm Studio</string>
+    <string name="shortcut_status_short">Check the charm</string>
+    <string name="shortcut_status_long">How is the story charm?</string>
+    <string name="shortcut_bark_short">Elf jingle</string>
+    <string name="shortcut_bark_long">Play the elf\'s jingle on the charm</string>
+</resources>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story Charm</title>
+<style>
+/* layout: the round charm first; chapters and the story file beside it on wide screens, under it on a phone */
+:root{color-scheme:dark;--night:#120a1f;--panel:#1d1030;--velvet:#330b29;--gold:#f0c86e;--ink:#fbe9c3;--lilac:#b9a8d6;--line:rgba(240,200,110,.24);
+  --display:Lora,Georgia,serif;--body:"Atkinson Hyperlegible",Verdana,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% -10%,#34205a,var(--night) 60%) fixed,var(--night);color:var(--ink);font:16px/1.55 var(--body)}
+.wrap{max-width:1020px;margin:0 auto;padding-block:22px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:700 30px/1.15 var(--display);margin:0;color:var(--gold)}
+h2{font:600 18px var(--display);margin:0 0 8px}
+header p{margin:6px 0 16px;max-width:60ch;color:var(--lilac)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media (min-width:860px){.cols{grid-template-columns:minmax(0,480px) minmax(0,1fr)}}
+.cols>*{min-width:0}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 15px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button[aria-pressed="true"],button.primary{background:var(--gold);color:#2a1430;border-color:var(--gold);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#tabs{margin-bottom:14px}
+.charm{width:100%;max-width:440px;margin:0 auto;padding:11px;border-radius:50%;background:linear-gradient(145deg,#7a5a22,#f0c86e 30%,#6a4a1a 62%,#d8b060);box-shadow:0 18px 50px rgba(0,0,0,.5);aspect-ratio:1;transition:transform .08s}
+canvas{display:block;width:100%;height:100%;border-radius:50%;background:#000;touch-action:none;cursor:pointer;border:5px solid #07040c}
+.coach{margin:14px auto 0;max-width:440px;text-align:center;min-height:3.2em}
+.coach b{display:inline-block;font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:#2a1430;background:var(--gold);border-radius:6px;padding:2px 8px;margin-right:7px}
+#actions{justify-content:center;min-height:42px;margin-top:6px}
+.toggles{justify-content:center;margin-top:10px;color:var(--lilac);font-size:14px}
+.toggles label{display:flex;gap:6px;align-items:center}
+input[type=checkbox]{accent-color:var(--gold);width:17px;height:17px}
+ol{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+ol button{width:100%;height:100%;text-align:left;border-radius:12px;padding:8px 11px;line-height:1.3}
+ol small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+ol button[aria-pressed="true"] small{color:#5a2a50}
+details{margin-top:18px;border:1px solid var(--line);border-radius:12px;background:rgba(29,16,48,.7);padding:10px 14px}
+summary{cursor:pointer;font:600 16px var(--display)}
+pre{overflow-x:auto;white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,Menlo,monospace;color:#e9dcc3;margin:10px 0 2px}
+.notes{margin-top:30px;max-width:66ch}
+.notes ul{padding-left:19px;margin:0;color:var(--lilac)}
+.notes li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.charm{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Story Charm</h1>
+    <p>A little round screen that tells a child a story, then waits for them to do something. Play three sample stories here with a finger or a mouse.</p>
+  </header>
+  <div class="row" id="tabs" role="group" aria-label="Sample story">
+    <button id="tab-lab" aria-pressed="true">Christmas Lab: science and math</button>
+    <button id="tab-tour" aria-pressed="false">Tour of the moves</button>
+    <button id="tab-kitchen" aria-pressed="false">Christmas Kitchen</button>
+  </div>
+  <div class="cols">
+    <main>
+      <div class="charm" id="shell"><canvas id="charm" width="466" height="466" aria-label="The charm's screen"></canvas></div>
+      <p class="coach" id="coach" aria-live="polite"></p>
+      <div class="row" id="actions"></div>
+      <div class="row toggles">
+        <label><input type="checkbox" id="sound" checked> Sounds</label>
+        <label><input type="checkbox" id="speak"> Read aloud (your browser's voice)</label>
+      </div>
+    </main>
+    <section>
+      <h2>Chapters</h2>
+      <ol id="chapters"></ol>
+      <div class="row">
+        <button id="go-home">Home world</button>
+        <button id="go-cook">Baking class</button>
+      </div>
+      <details id="source"><summary>The plain text behind this screen</summary><pre id="src"></pre></details>
+    </section>
+  </div>
+  <section class="notes">
+    <h2>How this page differs from the real charm</h2>
+    <ul>
+      <li>The pictures are drawn live by the same code the phone app uses to build a story.</li>
+      <li>On the charm, shake, tilt and blow use its motion sensor and microphone. Here a finger stands in.</li>
+      <li>The charm plays a narrator voice made on the phone or a computer. Here your browser reads, if you ask it to.</li>
+      <li>The baking class here is a simpler web version of two recipes. The other mini games run only on the charm.</li>
+      <li>It is a hobby project that you build yourself. Nobody has measured what children learn from it.</li>
+    </ul>
+  </section>
+</div>
+<script src="../apps/core/dist/charm-core.js"></script>
+<script src="stories.js"></script>
+<script src="moves.js"></script>
+<script src="cook.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

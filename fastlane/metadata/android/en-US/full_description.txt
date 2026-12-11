@@ -1,0 +1,20 @@
+Charm Studio is the grown-up's app for Story Charm, an open-source round touchscreen that tells a child a story one chapter a day and asks them to tap, rub, shake, tilt or blow to move it on.
+
+<b>How it works</b>
+<ul>
+<li>Copy the story prompt, paste it into any AI tool with your idea, and paste the Markdown story back.</li>
+<li>The app checks the story, draws its pictures and narrates it on the phone.</li>
+<li>It sends the story to the charm over Bluetooth and the charm's own Wi-Fi network.</li>
+<li>It shows the charm's status, keeps the morning door's magic words, and updates the charm's firmware over Wi-Fi.</li>
+</ul>
+
+<b>What you need</b>
+A Story Charm you built yourself: a Waveshare ESP32-S3-Touch-AMOLED-1.75C board with the open firmware. Without one you can still write and check stories.
+
+Narration downloads a voice model once (about 100 MB compact or 320 MB full) from the sherpa-onnx releases on GitHub.
+
+<b>Privacy</b>
+No account, no analytics, no ads. Stories stay on your phone and the charm.
+
+<b>Licences</b>
+The source is Apache-2.0. The voice engine in this app includes espeak-ng (GPL-3.0-or-later), so the app as distributed is under GPL-3.0-or-later terms. Source and licences: see the project's repository.
