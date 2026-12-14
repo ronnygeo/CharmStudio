@@ -20,6 +20,7 @@
 <p align="center">
   <a href="https://ronnygeo.github.io/CharmStudio/demo/"><b>▶ Play the demo in your browser</b></a> ·
   <a href="https://github.com/ronnygeo/CharmStudio/releases/latest">Downloads</a> ·
+  <a href="docs/GETTING-STARTED.md">Getting started</a> ·
   <a href="#-build-your-own-charm">Build one</a> ·
   <a href="docs/CHARM-STANDARD.md">Write a story</a>
 </p>
@@ -74,7 +75,7 @@ mistakes, so check what a story teaches.
 | `demo/` | a playable web page: the three sample stories, no hardware needed |
 | `apps/core/` | the story compiler (JavaScript), a browser preview, tests and three sample stories |
 | `apps/ios/`, `apps/android/` | Charm Studio, the grown-up's app |
-| `docs/` | [the standard](docs/CHARM-STANDARD.md), [the board](docs/HARDWARE.md), [how the firmware uses it](docs/HARDWARE-CONTRACT.md), [releasing](docs/RELEASING.md) |
+| `docs/` | [getting started](docs/GETTING-STARTED.md), [the standard](docs/CHARM-STANDARD.md), [the board](docs/HARDWARE.md), [how the firmware uses it](docs/HARDWARE-CONTRACT.md), [releasing](docs/RELEASING.md) |
 
 Sample stories in `apps/core/stories/`:
 
@@ -83,6 +84,9 @@ Sample stories in `apps/core/stories/`:
 - **`christmas-lab.md`**: science and math with a holiday twist, one idea per chapter, acted out by its move.
 
 ## 🔧 Build your own charm
+
+**New board in hand? [Getting started](docs/GETTING-STARTED.md)** goes from the box to the first story sent from your
+phone, step by step, with no coding. To build from source instead:
 
 You need macOS or Linux, Node 22+, Google Chrome or Chromium (it draws the pictures), `arduino-cli`
 ([Homebrew](https://brew.sh) installs it automatically on macOS), and the [board](docs/HARDWARE.md) with a USB-C data cable.
@@ -124,7 +128,7 @@ offers a 320 MB full model).
 Making a release: [docs/RELEASING.md](docs/RELEASING.md).
 
 The first firmware flash is over USB. After that, stories and firmware updates can go over Wi-Fi from the phone,
-with the charm on USB power for firmware.
+with the charm on USB power for firmware (send `charm-update.bin` from the firmware zip).
 
 ## 🗣️ Narration on a computer (optional)
 
@@ -138,8 +142,8 @@ node apps/core/cli.mjs build apps/core/stories/hello-charm.md --out out/hello-ch
 
 ## 🚧 Known gaps
 
-- **This tree has not been flashed yet.** The firmware ran on the Waveshare board before the hardware layer was
-  split into the contract; since the split it has been compiled and host-tested only.
+- **Tested on little hardware so far.** One board, one iPhone and one Android phone (a Pixel), on 14 December 2026:
+  USB flashing, pairing and updating the firmware from both phones, and sending a story from Android.
 - **Android narration** downloads and builds on a phone, but nobody has listened to it on a charm yet.
   Both apps pin sherpa-onnx 1.13.8: version 2 ignores
   the espeak-ng data the voice model needs, and stays silent.

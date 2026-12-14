@@ -30,7 +30,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = 2
-        versionName = "1.0.1"                            // the iPhone app's MARKETING_VERSION too (build-ipa.sh)
+        versionName = "1.0"                            // the iPhone app's MARKETING_VERSION too (build-ipa.sh)
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     signingConfigs {
