@@ -58,12 +58,15 @@ final class CharmProtocolTests: XCTestCase {
     }
 
     func testFirmwareChecks() throws {
-        XCTAssertNil(Firmware.check(size: 1_200_000, firstByte: 0xE9))
-        XCTAssertEqual(Firmware.check(size: 0, firstByte: nil), .empty)
-        XCTAssertEqual(Firmware.check(size: 2 * 1024 * 1024, firstByte: 0xE9), .tooLarge(2 * 1024 * 1024))
-        XCTAssertEqual(Firmware.check(size: 100, firstByte: 0x7F), .badMagic(0x7F))
+        // An app image: 0xE9 first and the app marker at byte 32. A whole-chip image has only the 0xE9.
+        let app = [0xE9] + [UInt8](repeating: 0, count: 31) + Firmware.appMark
+        XCTAssertNil(Firmware.check(size: 1_200_000, head: app))
+        XCTAssertEqual(Firmware.check(size: 1_700_000, head: [0xE9] + [UInt8](repeating: 0, count: 35)), .wholeChip)
+        XCTAssertEqual(Firmware.check(size: 0, head: []), .empty)
+        XCTAssertEqual(Firmware.check(size: 2 * 1024 * 1024, head: app), .tooLarge(2 * 1024 * 1024))
+        XCTAssertEqual(Firmware.check(size: 100, head: [0x7F]), .badMagic(0x7F))
         let d = T.temp("fw")
-        try Data([0xE9, 0, 0]).write(to: d.appendingPathComponent("ok.bin"))
+        try Data(app).write(to: d.appendingPathComponent("ok.bin"))
         try Data([0x00, 0, 0]).write(to: d.appendingPathComponent("bad.bin"))
         try Data().write(to: d.appendingPathComponent("empty.bin"))
         XCTAssertNil(Firmware.check(file: d.appendingPathComponent("ok.bin")))

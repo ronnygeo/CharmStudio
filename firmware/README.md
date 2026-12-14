@@ -80,7 +80,8 @@ code; every characteristic needs an encrypted, authenticated, bonded link. Comma
 
 Wi-Fi is on only during an update, and every request needs the PIN.
 
-**Firmware updates are only accepted on USB power.** New firmware goes to the spare app slot, is checked,
+**Firmware updates are only accepted on USB power.** From a phone, send `charm-update.bin` (in the release zip) or
+`build/StoryPin.ino.bin`, never `charm-firmware.bin`, which is the whole chip for USB flashing. New firmware goes to the spare app slot, is checked,
 and runs on trial for 15 seconds; if it crashes or hangs in that time the bootloader goes back to the old one.
 A story push that is cut leaves each file old or new, and the next push resends what is missing.
 

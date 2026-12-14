@@ -144,9 +144,26 @@ static int batteryPercent() {
   return est;
 }
 
+// GOT (2026-12-14): on the shared I2C bus a read sometimes fails or comes back as garbage (STATUS1/2 0d/3f, then
+// 20/15 again 5 ms later). One such "no USB" stopped a firmware update on a board with no cell at all, and made the
+// keys forget a press. So one reading never moves the cable: a change needs five in a row that agree.
+static int usbRead() {                            // 1 in, 0 out, -1 no answer
+  int s1 = power.readRegister(0x00), s2 = power.readRegister(0x01);    // REF: AXP2101 STATUS1 bit 5 good, STATUS2 bit 3 absent
+  return s1 < 0 || s2 < 0 ? -1 : (s1 & 0x20) && !(s2 & 0x08);
+}
+static bool usbIn() {
+  static volatile bool last = true;
+  bool was = last;
+  for (int k = 0; k < 5; k++) {
+    if (k) delay(3);
+    if (usbRead() != !was) return was;             // the same as before, or no answer: nothing changed
+  }
+  return last = !was;
+}
+
 bool halPowerSafeForFirmware() {
   if (!powerOk) return true;                      // no power chip answering: nothing to judge by (USB bench)
-  return power.isVbusIn();
+  return usbIn();
 }
 
 // GOT: a touch read that hangs ~1 s holds the I2C bus, and every power read waiting behind it froze the frame
@@ -177,7 +194,7 @@ static void powerTask(void *) {
     Cache c;
     {
       I2cWatch w_("powerTask");
-      c.vbus = power.isVbusIn(); c.charging = power.isCharging(); c.pct = batteryPercent(); c.mv = power.getBattVoltage();
+      c.vbus = usbIn(); c.charging = power.isCharging(); c.pct = batteryPercent(); c.mv = power.getBattVoltage();
       c.st = (int)power.getChargerStatus(); c.vbusmv = power.getVbusVoltage(); c.sysmv = power.getSystemVoltage(); c.temp = power.getTemperature();
     }
     c.chg = c.st == XPOWERS_AXP2101_CHG_DONE_STATE ? 2 : c.st == XPOWERS_AXP2101_CHG_STOP_STATE || !c.vbus ? 0 : 1;   // tri/pre/CC/CV: 1
@@ -258,7 +275,7 @@ void halPowerOff() {
 }
 
 int powerKeyReg() { return powerOk ? power.readRegister(0x22) & 0xff : -1; }   // "S": 0x06 long press = off
-bool halPowerUsbNow() { return powerOk && power.isVbusIn(); }   // the cable, read now (I2C)
+bool halPowerUsbNow() { return powerOk && usbIn(); }   // the cable, read now (I2C)
 int halKeyEdges(HalKey key) {                     // INTSTS2 (0x49): bit 1 PWRON pressed, bit 0 let go; read clears them
   if (key != HAL_KEY_BIG || !powerOk) return -1;
   int v = power.readRegister(0x49);

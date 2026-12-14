@@ -30,8 +30,9 @@ class DirectLink(private val ctx: Context) {
     }
 
     /** Join [info]'s network. Throws [JoinRefused] when Android declines or the join times out; the UI then offers the manual way. */
+    // WHY a minute: it includes reading Android's "Connect to device?" question. 25 s ran out while it was still open.
     @SuppressLint("NewApi")
-    suspend fun join(info: LinkInfo, timeoutMs: Long = 25_000): Pair<Network, () -> Unit> {
+    suspend fun join(info: LinkInfo, timeoutMs: Long = 60_000): Pair<Network, () -> Unit> {
         if (Build.VERSION.SDK_INT < 29) throw JoinRefused(info, "This Android version cannot join it automatically.")
         val spec = WifiNetworkSpecifier.Builder().setSsid(info.ssid).setWpa2Passphrase(info.pass).build()
         val req = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI)

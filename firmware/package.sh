@@ -3,7 +3,7 @@
 #   firmware/package.sh
 # Output: out/release/CharmStudio-firmware-<version>.zip and .zip.sha256 at the repo root (the version is the apps').
 # The zip holds charm-firmware.bin (bootloader, partitions and app, flashed at 0x0), sample-story.bin (the story
-# partition) and FLASHING.md. Needs what install.sh needs: run ../setup.sh once first.
+# partition), charm-update.bin (the app alone, for the phone apps' "Send firmware") and FLASHING.md. Needs what install.sh needs: run ../setup.sh once first.
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT="$(cd .. && pwd)"
@@ -35,6 +35,8 @@ PKG="$WORK/CharmStudio-firmware-$VERSION"; mkdir -p "$PKG"
   0x0 build/StoryPin.ino.bootloader.bin 0x8000 build/StoryPin.ino.partitions.bin 0xe000 "$BOOT_APP0" \
   0x10000 build/StoryPin.ino.bin >/dev/null
 
+cp build/StoryPin.ino.bin "$PKG/charm-update.bin"
+
 # The same story image install.sh writes, with the manifest a later Wi-Fi push compares against.
 cp -R build/hello-charm "$WORK/fs"
 python3 - "$WORK/fs" <<'PY'
@@ -56,6 +58,7 @@ For the Waveshare ESP32-S3-Touch-AMOLED-1.75C only. Plug it in with a USB-C *dat
 |---|---|---|
 | \`charm-firmware.bin\` | \`0x0\` | the firmware (bootloader, partition table and app) |
 | \`sample-story.bin\` | \`$FS_OFFSET\` | the sample tour; leave it out to keep the story already on the charm |
+| \`charm-update.bin\` | none: sent from the phone | the app alone, for a charm that already runs this firmware |
 
 **In a browser** (Chrome or Edge): open https://espressif.github.io/esptool-js/, press Connect, choose the board's
 port, add both files at the offsets above, and press Program.
@@ -63,6 +66,9 @@ port, add both files at the offsets above, and press Program.
 **From a terminal** (\`pip install esptool\`):
 
     esptool --chip esp32s3 write-flash 0x0 charm-firmware.bin $FS_OFFSET sample-story.bin
+
+**Already running this firmware?** No cable to a computer needed: put \`charm-update.bin\` on the phone, keep the charm
+on USB power, and in Charm Studio open Charm > Firmware, pick the file and press Send firmware. The story stays.
 
 No port found? Hold BOOT, tap PWR (or replug), let go of BOOT, and try again. When it is done, replug the board.
 The phone app sets the charm's clock the first time it connects. Before you plug in a battery, read

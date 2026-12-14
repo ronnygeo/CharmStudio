@@ -63,20 +63,40 @@ static void onFile() {                    // multipart upload to ?path=/d01/scen
   } else if (up) up.close();
 }
 
+// GOT: a whole-chip image (the release's charm-firmware.bin) starts with 0xE9 too. Only an app has this marker.
+static bool isApp(const uint8_t *b, size_t n) {
+  static const uint8_t MARK[4] = {0x32, 0x54, 0xCD, 0xAB};   // esp_app_desc_t magic, after the two headers
+  return n >= 36 && b[0] == 0xE9 && !memcmp(b + 32, MARK, 4);
+}
+
+// The charm is on USB now, or comes back to it within a second and a half: one bad reading decides nothing.
+static bool usbSteady() {
+  for (uint32_t t = millis(); millis() - t < 1500; delay(50)) if (halPowerSafeForFirmware()) return true;
+  return false;
+}
+
 static void onFirmware() {
   HTTPUpload &u = server.upload();
+  static bool first = false;
+  static uint32_t usbAt = 0;                      // when USB power was last seen
   if (u.status == UPLOAD_FILE_START) {
-    bool power = halPowerSafeForFirmware();
+    bool power = usbSteady();
+    usbAt = millis();
+    first = true;
     upOk = allowed() && power && Update.begin(UPDATE_SIZE_UNKNOWN);
     note(upOk ? "receiving new firmware" : power ? "firmware refused" : "plug in USB to update firmware");
   } else if (u.status == UPLOAD_FILE_WRITE) {
+    if (upOk && first && !isApp(u.buf, u.currentSize)) { upOk = false; Update.abort(); note("not a charm update, old firmware kept"); }
+    first = false;
     static uint32_t checked = 0;
-    if (upOk && millis() - checked > 250) {       // unplugged mid-transfer: stop; the old firmware stays
+    if (upOk && millis() - checked > 250) {       // unplugged for 2 s mid-transfer: stop; the old firmware stays
       checked = millis();
-      if (!halPowerSafeForFirmware()) { upOk = false; Update.abort(); note("unplugged: update stopped, old firmware kept"); }
+      if (halPowerSafeForFirmware()) usbAt = millis();
+      else if (millis() - usbAt > 2000) { upOk = false; Update.abort(); note("unplugged: update stopped, old firmware kept"); }
     }
     if (upOk && Update.write(u.buf, u.currentSize) != u.currentSize) upOk = false;
   } else if (u.status == UPLOAD_FILE_END) {
+    if (upOk && !usbSteady()) { upOk = false; Update.abort(); note("unplugged: update stopped, old firmware kept"); }
     upOk = upOk && Update.end(true);     // verifies the image; the old firmware stays if this fails
   } else Update.abort();
 }

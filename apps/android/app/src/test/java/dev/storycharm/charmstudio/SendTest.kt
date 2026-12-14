@@ -117,11 +117,15 @@ class SendTest {
     }
 
     @Test fun firmwareChecksAndUpload() {
-        val good = File(pack, "good.bin").apply { writeBytes(byteArrayOf(0xE9.toByte()) + ByteArray(5000)) }
+        // An app image: 0xE9 first and the app marker at byte 32. A whole-chip image has only the 0xE9.
+        val mark = byteArrayOf(0x32, 0x54, 0xCD.toByte(), 0xAB.toByte())
+        val good = File(pack, "good.bin").apply { writeBytes(byteArrayOf(0xE9.toByte()) + ByteArray(31) + mark + ByteArray(5000)) }
+        val wholeChip = File(pack, "chip.bin").apply { writeBytes(byteArrayOf(0xE9.toByte()) + ByteArray(5000)) }
         val badMagic = File(pack, "bad.bin").apply { writeBytes(byteArrayOf(0x7F) + ByteArray(5000)) }
         val big = File(pack, "big.bin").apply { writeBytes(byteArrayOf(0xE9.toByte()) + ByteArray(2 * 1024 * 1024)) }
         val tiny = File(pack, "tiny.bin").apply { writeBytes(byteArrayOf(0xE9.toByte())) }
         assertTrue(Firmware.check(good) is Firmware.Check.Ok)
+        assertTrue((Firmware.check(wholeChip) as Firmware.Check.Bad).why.contains("charm-update.bin"))
         assertTrue((Firmware.check(badMagic) as Firmware.Check.Bad).why.contains("0xE9"))
         assertTrue((Firmware.check(big) as Firmware.Check.Bad).why.contains("2 MB"))
         assertTrue(Firmware.check(tiny) is Firmware.Check.Bad)

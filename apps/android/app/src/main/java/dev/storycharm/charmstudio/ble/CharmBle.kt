@@ -43,7 +43,7 @@ sealed interface BleState {
     data class Failed(val why: String) : BleState
 }
 
-/** BLE central for the `StoryCharm` service (contract 3). Untested against a real charm: needs a phone and the board. */
+/** BLE central for the `StoryCharm` service (contract 3). */
 @SuppressLint("MissingPermission")   // the UI asks for BLUETOOTH_SCAN / CONNECT before calling in
 class CharmBle(context: Context) {
     private val app = context.applicationContext
@@ -136,7 +136,9 @@ class CharmBle(context: Context) {
         _state.value = BleState.Connecting
         if (!receiverOn) {
             val f = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
-            if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(bond, f, Context.RECEIVER_NOT_EXPORTED) else app.registerReceiver(bond, f)
+            // GOT (2026-12-14): NOT_EXPORTED drops this broadcast (the Bluetooth service is not the system's own user), so the
+            // first pairing never ended in the app. EXPORTED is safe: only the system may send this action.
+            if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(bond, f, Context.RECEIVER_EXPORTED) else app.registerReceiver(bond, f)
             receiverOn = true
         }
         gatt = d.connectGatt(app, false, cb, BluetoothDevice.TRANSPORT_LE)

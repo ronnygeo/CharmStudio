@@ -29,8 +29,8 @@ android {
         applicationId = "dev.storycharm.charmstudio"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"                            // the iPhone app's MARKETING_VERSION too (build-ipa.sh)
+        versionCode = 2
+        versionName = "1.0.1"                            // the iPhone app's MARKETING_VERSION too (build-ipa.sh)
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     signingConfigs {

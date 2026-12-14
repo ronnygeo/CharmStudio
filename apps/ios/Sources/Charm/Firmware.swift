@@ -1,12 +1,13 @@
 import Foundation
 
 enum FirmwareProblem: LocalizedError, Equatable {
-    case empty, tooLarge(Int), badMagic(UInt8), unreadable
+    case empty, tooLarge(Int), badMagic(UInt8), wholeChip, unreadable
     var errorDescription: String? {
         switch self {
         case .empty: return "That file is empty."
         case .tooLarge(let n): return "That file is \(n / 1024) KB; the charm's firmware slot is under 2 MB."
         case .badMagic(let b): return String(format: "That is not a charm firmware image (starts with 0x%02X, not 0xE9).", b)
+        case .wholeChip: return "That is the whole-chip image for flashing over USB. Over Wi-Fi, send charm-update.bin instead."
         case .unreadable: return "That file could not be read."
         }
     }
@@ -15,13 +16,16 @@ enum FirmwareProblem: LocalizedError, Equatable {
 /// What the app checks before it sends firmware (CHARM-STUDIO: magic 0xE9, under 2 MB, USB power).
 enum Firmware {
     static let magic: UInt8 = 0xE9
+    /// An app image carries this at byte 32; the whole-chip image for USB flashing starts with 0xE9 too, without it.
+    static let appMark: [UInt8] = [0x32, 0x54, 0xCD, 0xAB]
     static let maxBytes = 2 * 1024 * 1024
 
-    static func check(size: Int, firstByte: UInt8?) -> FirmwareProblem? {
+    static func check(size: Int, head: [UInt8]) -> FirmwareProblem? {
         if size == 0 { return .empty }
         if size >= maxBytes { return .tooLarge(size) }
-        guard let b = firstByte else { return .unreadable }
-        return b == magic ? nil : .badMagic(b)
+        guard let b = head.first else { return .unreadable }
+        if b != magic { return .badMagic(b) }
+        return head.count >= 36 && Array(head[32..<36]) == appMark ? nil : .wholeChip
     }
 
     static func check(file url: URL) -> FirmwareProblem? {
@@ -30,7 +34,7 @@ enum Firmware {
         guard let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize,
               let h = try? FileHandle(forReadingFrom: url) else { return .unreadable }
         defer { try? h.close() }
-        return check(size: size, firstByte: (try? h.read(upToCount: 1))?.first)
+        return check(size: size, head: [UInt8]((try? h.read(upToCount: 36)) ?? Data()))
     }
 
     /// Copies a picked file into the app's temp folder so it can be uploaded after the picker's access ends.

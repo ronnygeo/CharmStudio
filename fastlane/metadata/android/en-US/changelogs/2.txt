@@ -1,0 +1,4 @@
+- Pairing: the first pairing now finishes in the app. On Android 13 and newer it waited forever.
+- Sending: a full minute to answer "Connect to device?" (it was 25 seconds).
+- Updating the charm's software: send charm-update.bin, now in the firmware download. The USB-only file is refused.
+- Charm firmware: one bad power reading no longer stops an update or loses a key press.
