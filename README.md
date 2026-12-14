@@ -143,7 +143,7 @@ node apps/core/cli.mjs build apps/core/stories/hello-charm.md --out out/hello-ch
 ## 🚧 Known gaps
 
 - **Tested on little hardware so far.** One board, one iPhone and one Android phone (a Pixel), on 14 December 2026:
-  USB flashing, pairing and updating the firmware from both phones, and sending a story from Android.
+  USB flashing, then pairing, updating the firmware and sending a story from both phones.
 - **Android narration** downloads and builds on a phone, but nobody has listened to it on a charm yet.
   Both apps pin sherpa-onnx 1.13.8: version 2 ignores
   the espeak-ng data the voice model needs, and stays silent.
